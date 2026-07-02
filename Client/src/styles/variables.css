@@ -1,0 +1,31 @@
+:root {
+
+  /* Colors */
+
+  --primary: #6558F5;
+  --primary-light: #8B82FF;
+
+  --background: #FCFBFF;
+  --surface: #FFFFFF;
+
+  --text: #1A1A1A;
+  --text-light: #666666;
+
+  --border: #ECECEC;
+
+  /* Typography */
+
+  --font-heading: "Cormorant Garamond", serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Radius */
+
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+
+  /* Shadow */
+
+  --shadow-soft: 0 12px 40px rgba(0,0,0,.08);
+
+}
