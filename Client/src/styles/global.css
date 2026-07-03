@@ -12,7 +12,7 @@ html {
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family:var(--font-body);
   background: #fcfbff;
   color: #1a1a1a;
   overflow-x: hidden;
@@ -34,6 +34,16 @@ input {
 }
 
 .container {
-  width: min(1200px, 90%);
+  width: min(1450px, 94%);
   margin: auto;
+}
+
+h1,h2,h3,h4,h5,h6{
+    font-family:var(--font-heading);
+}
+
+.hero-container-wide {
+    width: 96%;
+    max-width: 1600px;
+    margin: 0 auto;
 }

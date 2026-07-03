@@ -5,6 +5,9 @@
   --primary: #6558F5;
   --primary-light: #8B82FF;
 
+  --primary: #4F8F82;
+  --primary-dark: #3F756B;
+
   --background: #FCFBFF;
   --surface: #FFFFFF;
 
@@ -15,7 +18,7 @@
 
   /* Typography */
 
-  --font-heading: "Cormorant Garamond", serif;
+  --font-heading: "DM Serif Display", serif;
   --font-body: "Inter", sans-serif;
 
   /* Radius */
