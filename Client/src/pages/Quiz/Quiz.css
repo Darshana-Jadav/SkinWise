@@ -1,0 +1,15 @@
+.quiz-page {
+  min-height: 100vh;
+  background: #f8f5f2;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 50px 20px;
+}
+
+.quiz-container {
+  width: 100%;
+  max-width: 850px;
+}

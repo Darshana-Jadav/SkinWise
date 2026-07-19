@@ -1,11 +1,13 @@
 import heroModel from "../../assets/images/hero/hero-model.jpg";
 import "./Hero.css";
-
+import { useNavigate } from "react-router-dom";
 
 import SearchBar from "../SearchBar/SearchBar";
 import ConcernChips from "../ConcernChips/ConcernChips";
 
 function Hero() {
+  const navigate = useNavigate();
+
 
     return(
 
@@ -39,6 +41,13 @@ function Hero() {
                     <SearchBar/>
 
                     <ConcernChips/>
+
+                    <button
+                      className="hero-btn"
+                      onClick={() => navigate("/quiz")}
+                    >
+                    Take Skin Quiz
+                    </button>
 
                 </div>
 

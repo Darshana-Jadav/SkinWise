@@ -1,0 +1,19 @@
+.why-recommended {
+  margin-top: 18px;
+}
+
+.why-recommended h4 {
+  margin-bottom: 10px;
+  color: #444;
+}
+
+.why-recommended ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.why-recommended li {
+  margin-bottom: 8px;
+  color: #555;
+}

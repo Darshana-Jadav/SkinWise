@@ -1,47 +1,66 @@
+import { Link } from "react-router-dom";
 import "./Navbar.css";
 
 function Navbar() {
   return (
     <header className="navbar">
-
       <div className="container navbar-container">
 
-        <div className="logo">
+        <Link
+          to="/"
+          className="logo"
+        >
           Skin<span>Wise</span>
-        </div>
+        </Link>
 
         <nav>
-
           <ul className="nav-links">
 
-            <li><a href="#">Products</a></li>
+            <li>
+              <Link to="/">
+                Home
+              </Link>
+            </li>
 
-            <li><a href="#">Ingredients</a></li>
+            <li>
+              <Link to="/learn">
+                Learn
+              </Link>
+            </li>
 
-            <li><a href="#">Concerns</a></li>
+            <li>
+              <a href="#top-picks">
+                Products
+              </a>
+            </li>
 
-            <li><a href="#">Routine Builder</a></li>
+            <li>
+              <a href="#">
+                Suggest Product
+              </a>
+            </li>
 
-            <li><a href="#">About</a></li>
+            <li>
+              <a href="#">
+                About
+              </a>
+            </li>
 
           </ul>
-
         </nav>
 
         <div className="nav-buttons">
 
-          <button className="login-btn">
+          <Link
+            to="/login"
+            className="login-btn"
+          >
             Login
-          </button>
-
-          <button className="primary-btn">
-            Get Started
-          </button>
+          </Link>
 
         </div>
 
       </div>
-
     </header>
   );
 }

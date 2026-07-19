@@ -1,0 +1,16 @@
+.empty-state {
+  background: white;
+  padding: 60px 30px;
+  text-align: center;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.empty-state h2 {
+  margin-bottom: 16px;
+}
+
+.empty-state p {
+  color: #666;
+  line-height: 1.6;
+}

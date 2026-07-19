@@ -1,0 +1,19 @@
+.question-card {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.question-card h2 {
+  margin-bottom: 30px;
+  text-align: center;
+  font-size: 28px;
+  color: #333;
+}
+
+.options-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

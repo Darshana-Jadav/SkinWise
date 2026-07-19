@@ -1,0 +1,97 @@
+.learn-page {
+    padding: 70px 0;
+    min-height: 100vh;
+    background: #f8fafc;
+}
+
+.learn-header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.learn-header h1 {
+    font-size: 2.8rem;
+    color: #1f2937;
+    margin-bottom: 15px;
+}
+
+.learn-header p {
+    max-width: 750px;
+    margin: auto;
+    color: #6b7280;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.concern-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 30px;
+}
+
+.concern-card {
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    transition: 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+
+.concern-card:hover {
+    transform: translateY(-8px);
+}
+
+.concern-card img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+}
+
+.concern-content {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.concern-content h2 {
+    font-size: 1.5rem;
+    color: #111827;
+    margin-bottom: 15px;
+}
+
+.concern-content p {
+    color: #6b7280;
+    line-height: 1.6;
+    flex: 1;
+    margin-bottom: 25px;
+}
+
+.learn-more-btn {
+    text-decoration: none;
+    text-align: center;
+    background: var(--primary);
+    color: white;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.learn-more-btn:hover {
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+
+    .learn-header h1 {
+        font-size: 2.2rem;
+    }
+
+    .learn-page {
+        padding: 50px 20px;
+    }
+
+}

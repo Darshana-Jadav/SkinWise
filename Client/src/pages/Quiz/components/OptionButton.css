@@ -1,0 +1,23 @@
+.option-button {
+  width: 100%;
+  padding: 16px 20px;
+  border: 2px solid #e6ddd6;
+  border-radius: 14px;
+  background: white;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: left;
+}
+
+.option-button:hover {
+  border-color: #b98b73;
+  transform: translateY(-2px);
+}
+
+.option-button.selected {
+  background: #b98b73;
+  color: white;
+  border-color: #b98b73;
+}
