@@ -1,150 +1,1142 @@
+/* Navbar.css - Responsive version
+
+.menu-btn{
+display:none;
+align-items:center;
+justify-content:center;
+width:42px;
+height:42px;
+border:none;
+background:none;
+color:var(--primary);
+font-size:26px;
+cursor:pointer;
+border-radius:8px;
+transition:.3s;
+}
+.menu-btn:hover{background:rgba(79,143,130,.08);}
+
 .navbar{
+position:sticky;
+top:0;
+left:0;
+width:100%;
+background:#F7F4EA;
+backdrop-filter:blur(14px);
+border-bottom:1px solid var(--border);
+z-index:1000;
+}
 
-    position: sticky;
-    top: 0;
+.navbar-container{
+display:flex;
+align-items:center;
+justify-content:space-between;
+height:90px;
+position:relative;
+}
 
-    width: 100%;
+.left-section{display:flex;align-items:center;gap:14px;}
 
-    background: rgba(252,251,248,.92);
+.logo{
+display:flex;
+align-items:center;
+text-decoration:none;
+font-size:2rem;
+font-family:var(--font-heading);
+color:var(--text);
+font-weight:700;
+white-space:nowrap;
+}
+.logo span{color:var(--primary);}
 
-    backdrop-filter: blur(14px);
+.nav{display:flex;align-items:center;}
 
-    border-bottom: 1px solid var(--border);
+.nav-links{
+display:flex;
+align-items:center;
+gap:34px;
+list-style:none;
+margin:0;
+padding:0;
+}
 
-    z-index: 1000;
+.nav-links li{list-style:none;}
 
+.nav-links a{
+text-decoration:none;
+color:var(--text);
+font-weight:500;
+transition:.3s;
+}
+
+.nav-links a:hover{color:var(--primary);}
+
+.nav-buttons{display:flex;align-items:center;gap:15px;}
+
+.login-btn{
+text-decoration:none;
+background:var(--primary);
+color:#fff;
+padding:12px 26px;
+border-radius:999px;
+font-weight:600;
+transition:.3s;
+}
+
+.login-btn:hover{
+background:var(--primary-dark);
+transform:translateY(-2px);
+}
+
+.quiz-link{color:var(--text)!important;font-weight:500!important;}
+.quiz-link:hover{color:var(--primary-dark)!important;}
+
+.user-section{display:flex;align-items:center;gap:16px;}
+.welcome-text{color:#4f4f4f;font-size:15px;font-weight:600;}
+
+.logout-btn{
+background:var(--primary);
+color:#fff;
+border:2px solid var(--primary);
+padding:6px 14px;
+border-radius:25px;
+font-size:13px;
+font-weight:600;
+cursor:pointer;
+transition:.3s;
+}
+
+.logout-btn:hover{
+background:#fff;
+color:var(--primary);
+}
+
+.mobile-overlay{
+display:none;
+}
+
+@media(max-width:768px){
+
+.menu-btn{display:flex;}
+
+.navbar-container{height:75px;}
+
+.left-section{flex:1;}
+
+.logo{font-size:1.7rem;}
+
+.mobile-overlay{
+display:block;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.45);
+z-index:1090;
+}
+
+.nav{
+position:fixed;
+top:0;
+left:-280px;
+width:260px;
+height:100vh;
+background:#F7F4EA;
+padding-top:90px;
+box-shadow:5px 0 25px rgba(0,0,0,.15);
+transition:left .35s ease;
+z-index:1100;
+}
+
+.nav.active{left:0;}
+
+.nav-links{
+flex-direction:column;
+align-items:flex-start;
+gap:26px;
+padding:0 30px;
+}
+
+.welcome-text{display:none;}
+
+}
+
+
+.mobile-auth {
+    display: none;
+}
+
+@media (max-width:1024px){
+
+    .nav-buttons{
+        display:none;
+    }
+
+    .mobile-auth{
+        display:flex;
+        flex-direction:column;
+        gap:16px;
+        margin-top:40px;
+        width:100%;
+    }
+
+    .mobile-login{
+        width:100%;
+        text-align:center;
+    }
+
+    .mobile-logout{
+        width:100%;
+    }
+
+} */
+
+
+/* ===========================
+   NAVBAR
+=========================== */
+
+.navbar{
+    position:sticky;
+    top:0;
+    width:100%;
+    background:#F7F4EA;
+    border-bottom:1px solid rgba(0,0,0,.06);
+    z-index:1000;
+    transition:.3s;
 }
 
 .navbar-container{
 
-    display: flex;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
 
-    justify-content: space-between;
+    height:85px;
 
-    align-items: center;
+    position:relative;
 
-    height: 90px;
+}
+
+/* ===========================
+   LEFT
+=========================== */
+
+.left-section{
+
+    display:flex;
+    align-items:center;
+    gap:16px;
 
 }
 
 .logo{
 
-    text-decoration: none;
+    text-decoration:none;
 
-    font-size: 2rem;
+    font-size:2rem;
 
-    font-family: var(--font-heading);
+    font-weight:700;
 
-    color: var(--text);
+    color:#222;
 
-    font-weight: 700;
+    letter-spacing:.5px;
+
+    white-space:nowrap;
+
+    font-family:var(--font-heading);
 
 }
 
 .logo span{
 
-    color: var(--primary);
+    color:#4F8F82;
+
+}
+
+/* ===========================
+   HAMBURGER
+=========================== */
+
+.menu-btn{
+
+    display:none;
+
+    width:44px;
+
+    height:44px;
+
+    border:none;
+
+    background:transparent;
+
+    color:#4F8F82;
+
+    font-size:28px;
+
+    cursor:pointer;
+
+    border-radius:10px;
+
+    transition:.25s;
+
+}
+
+.menu-btn:hover{
+
+    background:#edf7f4;
+
+}
+
+/* ===========================
+   NAV
+=========================== */
+
+.nav{
+
+    display:flex;
+    align-items:center;
 
 }
 
 .nav-links{
 
-    display: flex;
+    display:flex;
 
-    align-items: center;
+    align-items:center;
 
-    gap: 40px;
+    gap:34px;
 
-    list-style: none;
+    list-style:none;
+
+    margin:0;
+    padding:0;
 
 }
 
 .nav-links li{
 
-    list-style: none;
+    list-style:none;
 
 }
 
 .nav-links a{
 
-    text-decoration: none;
+    text-decoration:none;
 
-    color: var(--text);
+    color:#333;
 
-    font-weight: 500;
+    font-size:16px;
 
-    transition: .3s;
+    font-weight:500;
+
+    position:relative;
+
+    transition:.25s;
 
 }
 
 .nav-links a:hover{
 
-    color: var(--primary);
+    color:#4F8F82;
 
 }
 
+/* Active Link */
+
+.nav-links a.active{
+
+    color:#4F8F82;
+
+    font-weight:600;
+
+}
+
+.nav-links a.active::after{
+
+    content:"";
+
+    position:absolute;
+
+    left:0;
+
+    bottom:-8px;
+
+    width:100%;
+
+    height:2px;
+
+    background:#4F8F82;
+
+    border-radius:10px;
+
+}
+
+/* ===========================
+   RIGHT SIDE
+=========================== */
+
 .nav-buttons{
 
-    display: flex;
+    display:flex;
 
-    align-items: center;
+    align-items:center;
 
-    gap: 15px;
+    gap:18px;
+
+}
+
+.user-section{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+}
+
+.welcome-text{
+
+    font-size:15px;
+
+    font-weight:600;
+
+    color:#444;
 
 }
 
 .login-btn{
 
-    display: inline-block;
+    display:inline-flex;
 
-    text-decoration: none;
+    align-items:center;
 
-    background: var(--primary);
+    justify-content:center;
 
-    color: white;
+    text-decoration:none;
 
-    padding: 12px 26px;
+    background:#4F8F82;
 
-    border-radius: 999px;
+    color:white;
 
-    font-weight: 600;
+    padding:11px 24px;
 
-    transition: .3s;
+    border-radius:999px;
+
+    font-weight:600;
+
+    transition:.25s;
 
 }
 
 .login-btn:hover{
 
-    background: var(--primary-dark);
+    background:#3b7268;
 
-    transform: translateY(-2px);
+    transform:translateY(-2px);
 
 }
 
-@media (max-width:900px){
+.logout-btn{
 
-    .navbar-container{
+    background:#4F8F82;
 
-        flex-direction: column;
+    color:white;
 
-        justify-content: center;
+    border:none;
 
-        gap: 15px;
+    padding:10px 18px;
 
-        height: auto;
+    border-radius:999px;
 
-        padding: 18px 0;
+    cursor:pointer;
 
+    font-weight:600;
+
+    transition:.25s;
+
+}
+
+.logout-btn:hover{
+
+    background:#3b7268;
+
+}
+
+
+/* ===========================
+   OVERLAY
+=========================== */
+
+.mobile-overlay{
+
+    position:fixed;
+
+    inset:0;
+
+    background:rgba(0,0,0,.45);
+
+    backdrop-filter:blur(2px);
+
+    z-index:999;
+
+    animation:fadeOverlay .3s ease;
+
+}
+
+@keyframes fadeOverlay{
+
+    from{
+        opacity:0;
     }
 
-    .nav-links{
-
-        flex-wrap: wrap;
-
-        justify-content: center;
-
-        gap: 18px;
-
+    to{
+        opacity:1;
     }
+
+}
+
+/* ===========================
+   MOBILE DRAWER
+=========================== */
+
+.mobile-auth{
+
+    display:none;
+
+}
+
+@media (max-width:1024px){
+
+.menu-btn{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+}
+
+.nav-buttons{
+
+    display:none;
+
+}
+
+.nav{
+
+    position:fixed;
+
+    top:0;
+
+    left:-320px;
+
+    width:300px;
+
+    max-width:82%;
+
+    height:100vh;
+
+    background:#FCFAF3;      /* Brighter than website */
+
+    box-shadow:8px 0 30px rgba(0,0,0,.18);
+
+    z-index:1001;
+
+    transition:left .35s ease;
+
+    overflow-y:auto;
+
+    padding-top:90px;
+
+}
+
+.nav.active{
+
+    left:0;
+
+}
+
+/* Drawer Links */
+
+.nav-links{
+
+    flex-direction:column;
+
+    align-items:flex-start;
+
+    gap:0;
+
+    width:100%;
+
+}
+
+.nav-links li{
+
+    width:100%;
+
+}
+
+.nav-links a{
+
+    display:block;
+
+    width:100%;
+
+    padding:18px 32px;
+
+    font-size:17px;
+
+    border-left:4px solid transparent;
+
+    transition:.25s;
+
+}
+
+.nav-links a:hover{
+
+    background:#EEF8F5;
+
+    border-left-color:#4F8F82;
+
+    color:#4F8F82;
+
+}
+
+.nav-links a.active{
+
+    background:#E7F6F2;
+
+    border-left:4px solid #4F8F82;
+
+}
+
+.nav-links a.active::after{
+
+    display:none;
+
+}
+
+/* Mobile Login */
+
+.mobile-auth{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:18px;
+
+    width:100%;
+
+    margin-top:30px;
+
+    padding:25px 32px;
+
+    border-top:1px solid rgba(0,0,0,.08);
+
+}
+
+.mobile-user{
+
+    font-size:17px;
+
+    font-weight:600;
+
+    color:#333;
+
+}
+
+.mobile-login{
+
+    width:100%;
+
+    justify-content:center;
+
+}
+
+.mobile-auth .logout-btn{
+
+    width:100%;
+
+}
+
+}
+
+
+/* ===========================
+   TABLET RESPONSIVE
+=========================== */
+
+@media (max-width:1200px){
+
+.nav-links{
+
+    gap:24px;
+
+}
+
+.logo{
+
+    font-size:1.8rem;
+
+}
+
+.login-btn{
+
+    padding:10px 20px;
+
+}
+
+}
+
+/* ===========================
+   SMALL MOBILE
+=========================== */
+
+@media (max-width:768px){
+
+.nav{
+
+    width:280px;
+
+    max-width:86%;
+
+}
+
+.logo{
+
+    font-size:1.6rem;
+
+}
+
+.menu-btn{
+
+    width:42px;
+
+    height:42px;
+
+    font-size:24px;
+
+}
+
+.nav-links a{
+
+    padding:17px 26px;
+
+    font-size:16px;
+
+}
+
+.mobile-auth{
+
+    padding:22px 26px;
+
+}
+
+}
+
+/* ===========================
+   EXTRA SMALL DEVICES
+=========================== */
+
+@media (max-width:480px){
+
+.navbar-container{
+
+    height:72px;
+
+}
+
+.logo{
+
+    font-size:1.45rem;
+
+}
+
+.left-section{
+
+    gap:10px;
+
+}
+
+.menu-btn{
+
+    width:38px;
+
+    height:38px;
+
+    font-size:22px;
+
+}
+
+.nav{
+
+    width:260px;
+
+    padding-top:78px;
+
+}
+
+.nav-links a{
+
+    padding:16px 22px;
+
+    font-size:15px;
+
+}
+
+.mobile-auth{
+
+    padding:20px 22px;
+
+}
+
+.login-btn{
+
+    padding:11px 18px;
+
+    font-size:15px;
+
+}
+
+.logout-btn{
+
+    padding:11px 18px;
+
+    font-size:15px;
+
+}
+
+}
+
+/* ===========================
+   HOVER EFFECTS
+=========================== */
+
+.nav-links a{
+
+    transition:
+        color .25s ease,
+        background .25s ease,
+        padding-left .25s ease;
+
+}
+
+@media (max-width:1024px){
+
+.nav-links a:hover{
+
+    padding-left:38px;
+
+}
+
+}
+
+/* ===========================
+   BUTTON EFFECTS
+=========================== */
+
+.login-btn,
+.logout-btn{
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        background .25s ease;
+
+}
+
+.login-btn:hover,
+.logout-btn:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:0 8px 20px rgba(79,143,130,.25);
+
+}
+
+/* ===========================
+   LOGO ANIMATION
+=========================== */
+
+.logo{
+
+    transition:color .25s ease;
+
+}
+
+.logo:hover{
+
+    color:#4F8F82;
+
+}
+
+.logo:hover span{
+
+    color:#35675e;
+
+}
+
+/* ===========================
+   DRAWER SCROLLBAR
+=========================== */
+
+.nav::-webkit-scrollbar{
+
+    width:6px;
+
+}
+
+.nav::-webkit-scrollbar-thumb{
+
+    background:#d9e8e3;
+
+    border-radius:20px;
+
+}
+
+.nav::-webkit-scrollbar-track{
+
+    background:transparent;
+
+}
+
+
+/* ==========================================
+   FINAL POLISH
+========================================== */
+
+/* Smooth animations */
+
+*{
+    scroll-behavior:smooth;
+}
+
+.nav,
+.mobile-overlay,
+.login-btn,
+.logout-btn,
+.menu-btn,
+.nav-links a{
+
+    transition:
+        all .28s ease;
+
+}
+
+/* Drawer Header */
+
+@media (max-width:1024px){
+
+.nav::before{
+
+    content:"SkinWise";
+
+    position:absolute;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:78px;
+
+    display:flex;
+    align-items:center;
+
+    padding-left:28px;
+
+    font-size:1.9rem;
+
+    font-weight:700;
+
+    font-family:var(--font-heading);
+
+    color:#4F8F82;
+
+    background:#FFFDF8;
+
+    border-bottom:1px solid rgba(0,0,0,.06);
+
+    z-index:2;
+
+}
+
+.nav-links{
+
+    margin-top:10px;
+
+}
+
+}
+
+/* Menu icon animation */
+
+.menu-btn svg{
+
+    transition:transform .25s ease;
+
+}
+
+.menu-btn:hover svg{
+
+    transform:rotate(90deg);
+
+}
+
+/* Buttons */
+
+.login-btn,
+.logout-btn{
+
+    border:none;
+
+    outline:none;
+
+}
+
+.login-btn:active,
+.logout-btn:active{
+
+    transform:scale(.97);
+
+}
+
+/* Hover underline */
+
+.nav-links a::before{
+
+    content:"";
+
+    position:absolute;
+
+    left:0;
+
+    bottom:-8px;
+
+    width:0;
+
+    height:2px;
+
+    background:#4F8F82;
+
+    transition:.3s;
+
+}
+
+.nav-links a:hover::before{
+
+    width:100%;
+
+}
+
+@media(max-width:1024px){
+
+.nav-links a::before{
+
+    display:none;
+
+}
+
+}
+
+/* Better focus */
+
+.nav-links a:focus,
+.login-btn:focus,
+.logout-btn:focus,
+.menu-btn:focus{
+
+    outline:2px solid #4F8F82;
+
+    outline-offset:3px;
+
+}
+
+/* Selection */
+
+::selection{
+
+    background:#4F8F82;
+
+    color:white;
+
+}
+
+/* Nice shadow */
+
+.navbar{
+
+    box-shadow:
+    0 3px 15px rgba(0,0,0,.04);
+
+}
+
+/* Desktop spacing */
+
+@media(min-width:1400px){
+
+.navbar-container{
+
+    max-width:1350px;
+
+    margin:auto;
+
+}
+
+}
+
+/* Drawer divider */
+
+.mobile-auth{
+
+    position:relative;
+
+}
+
+.mobile-auth::before{
+
+    content:"";
+
+    width:100%;
+
+    height:1px;
+
+    background:#E6E6E6;
+
+    position:absolute;
+
+    top:0;
+
+    left:0;
+
+}
+
+/* Drawer bottom spacing */
+
+@media(max-width:1024px){
+
+.nav-links{
+
+    padding-bottom:45px;
+
+}
+
+}
+
+/* Prevent text selection */
+
+.logo,
+.menu-btn{
+
+    user-select:none;
+
+}
+
+/* Remove tap highlight */
+
+*{
+
+    -webkit-tap-highlight-color:transparent;
 
 }

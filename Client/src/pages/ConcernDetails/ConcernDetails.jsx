@@ -1,159 +1,126 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
+
 import concerns from "../../data/concerns";
-import products from "../../data/products";
+
+// import ProductCard from "../../components/ProductCard/ProductCard";
+
 import "./ConcernDetails.css";
 
 function ConcernDetails() {
-  const { id } = useParams();
+  const { slug } = useParams();
 
-  const concern = concerns.find((item) => item.id === id);
+  const concern = concerns.find(
+  (item) => item.slug === slug
+);
+
+
 
   if (!concern) {
     return (
-      <div className="concern-not-found">
-        <h1>Concern Not Found</h1>
+      <div className="container">
+        <h2>Concern not found.</h2>
       </div>
     );
   }
 
-  const recommendedProducts = products.filter((product) =>
-    concern.ingredients.some((ingredient) =>
-      product.ingredients.some((item) =>
-        item.toLowerCase().includes(ingredient.toLowerCase())
-      )
-    )
-  );
-
   return (
-    <div className="concern-details">
+    <section className="concern-details">
 
       <div className="container">
 
-        <div className="concern-hero">
+        <h1>{concern.title}</h1>
 
-          <div className="hero-image">
-            <img src={concern.image} alt={concern.title} />
-          </div>
+        <p className="intro">{concern.intro}</p>
 
-          <div className="hero-content">
+        <Section title="Symptoms" items={concern.symptoms} />
 
-            <h1>{concern.title}</h1>
+        <Section title="Causes" items={concern.causes} />
 
-            <p>{concern.shortDescription}</p>
+        <Section title="Risk Factors" items={concern.riskFactors} />
 
-          </div>
+        <Section
+          title="Ingredients To Use"
+          items={concern.ingredientsToUse}
+        />
 
+        <Section
+          title="Ingredients To Avoid"
+          items={concern.ingredientsToAvoid}
+        />
+
+        <Section
+          title="Morning Routine"
+          items={concern.morningRoutine}
+        />
+
+        <Section
+          title="Night Routine"
+          items={concern.nightRoutine}
+        />
+
+        <Section
+          title="Lifestyle Tips"
+          items={concern.lifestyleTips}
+        />
+
+        <Section
+          title="Foods To Eat"
+          items={concern.foodsToEat}
+        />
+
+        <Section
+          title="Foods To Avoid"
+          items={concern.foodsToAvoid}
+        />
+
+        <Section title="Do's" items={concern.dos} />
+
+        <Section title="Don'ts" items={concern.donts} />
+
+        <Section
+          title="Common Mistakes"
+          items={concern.commonMistakes}
+        />
+
+        <Section
+          title="Prevention"
+          items={concern.prevention}
+        />
+
+        <Section
+          title="When To Visit A Dermatologist"
+          items={concern.whenToVisitDerm}
+        />
+
+        <div className="faq-section">
+          <h2>FAQs</h2>
+
+          {concern.faqs.map((faq, index) => (
+            <div key={index} className="faq-card">
+              <h3>{faq.question}</h3>
+              <p>{faq.answer}</p>
+            </div>
+          ))}
         </div>
 
-        <section className="info-card">
-
-          <h2>Common Causes</h2>
-
-          <ul>
-            {concern.causes.map((cause, index) => (
-              <li key={index}>{cause}</li>
-            ))}
-          </ul>
-
-        </section>
-
-        <section className="info-card">
-
-          <h2>Symptoms</h2>
-
-          <ul>
-            {concern.symptoms.map((symptom, index) => (
-              <li key={index}>{symptom}</li>
-            ))}
-          </ul>
-
-        </section>
-
-        <section className="info-card">
-
-          <h2>Ingredients That Help</h2>
-
-          <div className="ingredient-list">
-
-            {concern.ingredients.map((ingredient, index) => (
-
-              <span key={index}>
-                {ingredient}
-              </span>
-
-            ))}
-
-          </div>
-
-        </section>
-
-        <section className="info-card">
-
-          <h2>Avoid</h2>
-
-          <ul>
-            {concern.avoid.map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-        </section>
-
-        <section className="info-card dermatologist-card">
-
-          <h2>When To Visit A Dermatologist</h2>
-
-          <p>{concern.dermatologist}</p>
-
-        </section>
-
-        <section className="info-card">
-
-          <h2>Recommended Products</h2>
-
-          <div className="recommended-grid">
-
-            {recommendedProducts.length > 0 ? (
-
-              recommendedProducts.map((product) => (
-
-                <div
-                  className="recommended-card"
-                  key={product.id}
-                >
-
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                  />
-
-                  <h3>{product.name}</h3>
-
-                  <p>{product.brand}</p>
-
-                  <Link
-                    to={`/product/${product.id}`}
-                    className="view-product-btn"
-                  >
-                    View Product
-                  </Link>
-
-                </div>
-
-              ))
-
-            ) : (
-
-              <p>No matching products found.</p>
-
-            )}
-
-          </div>
-
-        </section>
+        
 
       </div>
 
+    </section>
+  );
+}
+
+function Section({ title, items }) {
+  return (
+    <div className="detail-section">
+      <h2>{title}</h2>
+
+      <ul>
+        {items.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
     </div>
   );
 }

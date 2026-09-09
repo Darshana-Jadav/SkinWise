@@ -67,11 +67,7 @@ const cleansers = [
     officialWebsite: "",
     description: "Foaming cleanser for normal to oily skin.",
     howToUse: "Use twice daily.",
-    whyRecommended: [
-      "Contains Ceramides",
-      "Barrier friendly",
-      "Controls oil",
-    ],
+    whyRecommended: ["Contains Ceramides", "Barrier friendly", "Controls oil"],
   },
 
   {
@@ -81,12 +77,7 @@ const cleansers = [
     category: CATEGORY.CLEANSER,
     image: "",
     ingredients: ["salicylic-acid", "zinc"],
-    concerns: [
-      "acne",
-      "blackheads",
-      "whiteheads",
-      "open-pores",
-    ],
+    concerns: ["acne", "blackheads", "whiteheads", "open-pores"],
     skinTypes: ["oily-skin", "combination-skin"],
     sensitivitySafe: false,
     rating: 4.6,
@@ -94,11 +85,7 @@ const cleansers = [
     officialWebsite: "",
     description: "Deep pore cleansing face wash.",
     howToUse: "Massage for 30 seconds and rinse.",
-    whyRecommended: [
-      "Unclogs pores",
-      "Controls oil",
-      "Reduces acne",
-    ],
+    whyRecommended: ["Unclogs pores", "Controls oil", "Reduces acne"],
   },
 
   {
@@ -116,11 +103,7 @@ const cleansers = [
     officialWebsite: "",
     description: "Daily acne face wash.",
     howToUse: "Use twice daily.",
-    whyRecommended: [
-      "Reduces acne",
-      "Removes excess oil",
-      "Deep cleansing",
-    ],
+    whyRecommended: ["Reduces acne", "Removes excess oil", "Deep cleansing"],
   },
 
   {
@@ -138,11 +121,7 @@ const cleansers = [
     officialWebsite: "",
     description: "Calms irritated skin.",
     howToUse: "Use morning and evening.",
-    whyRecommended: [
-      "Soothes skin",
-      "Gentle cleanser",
-      "Barrier friendly",
-    ],
+    whyRecommended: ["Soothes skin", "Gentle cleanser", "Barrier friendly"],
   },
 ];
 
@@ -168,8 +147,7 @@ const serums = [
     officialWebsite: "",
     description:
       "Niacinamide serum for acne marks, oil control and brighter skin.",
-    howToUse:
-      "Apply 2–3 drops after cleansing before moisturizer.",
+    howToUse: "Apply 2–3 drops after cleansing before moisturizer.",
     whyRecommended: [
       "Controls excess oil",
       "Reduces acne marks",
@@ -184,25 +162,15 @@ const serums = [
     category: CATEGORY.SERUM,
     image: "",
     ingredients: ["niacinamide", "zinc-pca"],
-    concerns: [
-      "acne",
-      "open-pores",
-      "dark-spots",
-    ],
+    concerns: ["acne", "open-pores", "dark-spots"],
     skinTypes: ["oily-skin", "combination-skin"],
     sensitivitySafe: true,
     rating: 4.5,
     ratingCount: 31000,
     officialWebsite: "",
-    description:
-      "Daily niacinamide serum for acne-prone skin.",
-    howToUse:
-      "Use after cleansing.",
-    whyRecommended: [
-      "Oil control",
-      "Refines pores",
-      "Fades post-acne marks",
-    ],
+    description: "Daily niacinamide serum for acne-prone skin.",
+    howToUse: "Use after cleansing.",
+    whyRecommended: ["Oil control", "Refines pores", "Fades post-acne marks"],
   },
 
   {
@@ -212,22 +180,14 @@ const serums = [
     category: CATEGORY.SERUM,
     image: "",
     ingredients: ["niacinamide", "alpha-arbutin"],
-    concerns: [
-      "hyperpigmentation",
-      "dark-spots",
-      "uneven-skin-tone",
-    ],
-    skinTypes: [
-      "all-skin-types",
-    ],
+    concerns: ["hyperpigmentation", "dark-spots", "uneven-skin-tone"],
+    skinTypes: ["all-skin-types"],
     sensitivitySafe: true,
     rating: 4.5,
     ratingCount: 12000,
     officialWebsite: "",
-    description:
-      "Helps brighten skin and reduce pigmentation.",
-    howToUse:
-      "Apply once daily.",
+    description: "Helps brighten skin and reduce pigmentation.",
+    howToUse: "Apply once daily.",
     whyRecommended: [
       "Brightens skin",
       "Targets pigmentation",
@@ -241,33 +201,16 @@ const serums = [
     name: "2% Salicylic Acid Face Serum",
     category: CATEGORY.SERUM,
     image: "",
-    ingredients: [
-      "salicylic-acid",
-      "lha",
-    ],
-    concerns: [
-      "acne",
-      "blackheads",
-      "whiteheads",
-      "open-pores",
-    ],
-    skinTypes: [
-      "oily-skin",
-      "combination-skin",
-    ],
+    ingredients: ["salicylic-acid", "lha"],
+    concerns: ["acne", "blackheads", "whiteheads", "open-pores"],
+    skinTypes: ["oily-skin", "combination-skin"],
     sensitivitySafe: false,
     rating: 4.7,
     ratingCount: 37000,
     officialWebsite: "",
-    description:
-      "Exfoliating serum for acne and clogged pores.",
-    howToUse:
-      "Use at night 2–3 times weekly.",
-    whyRecommended: [
-      "Deep exfoliation",
-      "Clears pores",
-      "Controls acne",
-    ],
+    description: "Exfoliating serum for acne and clogged pores.",
+    howToUse: "Use at night 2–3 times weekly.",
+    whyRecommended: ["Deep exfoliation", "Clears pores", "Controls acne"],
   },
 
   {
@@ -276,31 +219,16 @@ const serums = [
     name: "2% Salicylic Acid Face Serum",
     category: CATEGORY.SERUM,
     image: "",
-    ingredients: [
-      "salicylic-acid",
-      "witch-hazel",
-    ],
-    concerns: [
-      "acne",
-      "blackheads",
-      "whiteheads",
-    ],
-    skinTypes: [
-      "oily-skin",
-    ],
+    ingredients: ["salicylic-acid", "witch-hazel"],
+    concerns: ["acne", "blackheads", "whiteheads"],
+    skinTypes: ["oily-skin"],
     sensitivitySafe: false,
     rating: 4.5,
     ratingCount: 28000,
     officialWebsite: "",
-    description:
-      "Daily acne-control serum.",
-    howToUse:
-      "Apply only at night.",
-    whyRecommended: [
-      "Treats acne",
-      "Reduces blackheads",
-      "Exfoliates pores",
-    ],
+    description: "Daily acne-control serum.",
+    howToUse: "Apply only at night.",
+    whyRecommended: ["Treats acne", "Reduces blackheads", "Exfoliates pores"],
   },
 
   {
@@ -309,26 +237,15 @@ const serums = [
     name: "Hydrating Vitamin C Serum",
     category: CATEGORY.SERUM,
     image: "",
-    ingredients: [
-      "vitamin-c",
-      "vitamin-e",
-    ],
-    concerns: [
-      "dull-skin",
-      "dark-spots",
-      "uneven-skin-tone",
-    ],
-    skinTypes: [
-      "all-skin-types",
-    ],
+    ingredients: ["vitamin-c", "vitamin-e"],
+    concerns: ["dull-skin", "dark-spots", "uneven-skin-tone"],
+    skinTypes: ["all-skin-types"],
     sensitivitySafe: true,
     rating: 4.6,
     ratingCount: 14000,
     officialWebsite: "",
-    description:
-      "Brightening antioxidant serum.",
-    howToUse:
-      "Apply every morning.",
+    description: "Brightening antioxidant serum.",
+    howToUse: "Apply every morning.",
     whyRecommended: [
       "Brightens skin",
       "Reduces pigmentation",
@@ -342,26 +259,15 @@ const serums = [
     name: "10% Vitamin C Face Serum",
     category: CATEGORY.SERUM,
     image: "",
-    ingredients: [
-      "vitamin-c",
-      "niacinamide",
-    ],
-    concerns: [
-      "dark-spots",
-      "dull-skin",
-      "uneven-skin-tone",
-    ],
-    skinTypes: [
-      "all-skin-types",
-    ],
+    ingredients: ["vitamin-c", "niacinamide"],
+    concerns: ["dark-spots", "dull-skin", "uneven-skin-tone"],
+    skinTypes: ["all-skin-types"],
     sensitivitySafe: true,
     rating: 4.5,
     ratingCount: 21000,
     officialWebsite: "",
-    description:
-      "Daily brightening serum.",
-    howToUse:
-      "Use every morning before sunscreen.",
+    description: "Daily brightening serum.",
+    howToUse: "Use every morning before sunscreen.",
     whyRecommended: [
       "Boosts glow",
       "Targets pigmentation",
@@ -375,26 +281,15 @@ const serums = [
     name: "2% Hyaluronic Acid + B5 Serum",
     category: CATEGORY.SERUM,
     image: "",
-    ingredients: [
-      "hyaluronic-acid",
-      "vitamin-b5",
-    ],
-    concerns: [
-      "dry-skin",
-      "dehydration",
-      "skin-barrier-damage",
-    ],
-    skinTypes: [
-      "all-skin-types",
-    ],
+    ingredients: ["hyaluronic-acid", "vitamin-b5"],
+    concerns: ["dry-skin", "dehydration", "skin-barrier-damage"],
+    skinTypes: ["all-skin-types"],
     sensitivitySafe: true,
     rating: 4.8,
     ratingCount: 47000,
     officialWebsite: "",
-    description:
-      "Hydrating serum for dehydrated skin.",
-    howToUse:
-      "Apply on slightly damp skin.",
+    description: "Hydrating serum for dehydrated skin.",
+    howToUse: "Apply on slightly damp skin.",
     whyRecommended: [
       "Deep hydration",
       "Barrier support",
@@ -408,26 +303,15 @@ const serums = [
     name: "Advanced Snail 96 Mucin Essence",
     category: CATEGORY.SERUM,
     image: "",
-    ingredients: [
-      "snail-mucin",
-      "hyaluronic-acid",
-    ],
-    concerns: [
-      "skin-barrier-damage",
-      "dry-skin",
-      "acne-scars",
-    ],
-    skinTypes: [
-      "all-skin-types",
-    ],
+    ingredients: ["snail-mucin", "hyaluronic-acid"],
+    concerns: ["skin-barrier-damage", "dry-skin", "acne-scars"],
+    skinTypes: ["all-skin-types"],
     sensitivitySafe: true,
     rating: 4.8,
     ratingCount: 98000,
     officialWebsite: "",
-    description:
-      "Repairing and hydrating essence.",
-    howToUse:
-      "Use after toner.",
+    description: "Repairing and hydrating essence.",
+    howToUse: "Use after toner.",
     whyRecommended: [
       "Barrier repair",
       "Hydrates deeply",
@@ -441,26 +325,15 @@ const serums = [
     name: "Glow Deep Serum",
     category: CATEGORY.SERUM,
     image: "",
-    ingredients: [
-      "rice-extract",
-      "alpha-arbutin",
-    ],
-    concerns: [
-      "dark-spots",
-      "hyperpigmentation",
-      "dull-skin",
-    ],
-    skinTypes: [
-      "all-skin-types",
-    ],
+    ingredients: ["rice-extract", "alpha-arbutin"],
+    concerns: ["dark-spots", "hyperpigmentation", "dull-skin"],
+    skinTypes: ["all-skin-types"],
     sensitivitySafe: true,
     rating: 4.8,
     ratingCount: 65000,
     officialWebsite: "",
-    description:
-      "Brightening Korean serum.",
-    howToUse:
-      "Apply morning or night.",
+    description: "Brightening Korean serum.",
+    howToUse: "Apply morning or night.",
     whyRecommended: [
       "Brightens complexion",
       "Targets pigmentation",
@@ -551,11 +424,7 @@ const moisturizers = [
     officialWebsite: "",
     description: "Hydrating ceramide moisturizer.",
     howToUse: "Use twice daily.",
-    whyRecommended: [
-      "Strengthens barrier",
-      "Hydrates skin",
-      "Fragrance-free",
-    ],
+    whyRecommended: ["Strengthens barrier", "Hydrates skin", "Fragrance-free"],
   },
 
   {
@@ -617,11 +486,7 @@ const moisturizers = [
     officialWebsite: "",
     description: "Oil-free gel moisturizer.",
     howToUse: "Apply after cleansing.",
-    whyRecommended: [
-      "Acne-friendly",
-      "Oil free",
-      "Hydrating gel",
-    ],
+    whyRecommended: ["Acne-friendly", "Oil free", "Hydrating gel"],
   },
 
   {
@@ -663,11 +528,7 @@ const sunscreens = [
     officialWebsite: "",
     description: "Lightweight broad-spectrum sunscreen.",
     howToUse: "Apply 15 minutes before sun exposure.",
-    whyRecommended: [
-      "No white cast",
-      "High UV protection",
-      "Lightweight",
-    ],
+    whyRecommended: ["No white cast", "High UV protection", "Lightweight"],
   },
 
   {
@@ -685,11 +546,7 @@ const sunscreens = [
     officialWebsite: "",
     description: "Hydrating gel sunscreen.",
     howToUse: "Reapply every 2-3 hours.",
-    whyRecommended: [
-      "Hydrating",
-      "No white cast",
-      "Daily wear",
-    ],
+    whyRecommended: ["Hydrating", "No white cast", "Daily wear"],
   },
 
   {
@@ -707,11 +564,7 @@ const sunscreens = [
     officialWebsite: "",
     description: "Hydrating sunscreen with glow finish.",
     howToUse: "Apply every morning.",
-    whyRecommended: [
-      "Glowy finish",
-      "Broad spectrum protection",
-      "Hydrating",
-    ],
+    whyRecommended: ["Glowy finish", "Broad spectrum protection", "Hydrating"],
   },
 
   {
@@ -729,11 +582,7 @@ const sunscreens = [
     officialWebsite: "",
     description: "Brightening sunscreen.",
     howToUse: "Apply as the last skincare step.",
-    whyRecommended: [
-      "Brightens skin",
-      "Prevents tanning",
-      "Lightweight",
-    ],
+    whyRecommended: ["Brightens skin", "Prevents tanning", "Lightweight"],
   },
 
   {
@@ -751,11 +600,7 @@ const sunscreens = [
     officialWebsite: "",
     description: "Barrier-friendly sunscreen.",
     howToUse: "Apply generously before going outside.",
-    whyRecommended: [
-      "Barrier repair",
-      "Broad spectrum",
-      "No white cast",
-    ],
+    whyRecommended: ["Barrier repair", "Broad spectrum", "No white cast"],
   },
 
   {
@@ -795,11 +640,7 @@ const sunscreens = [
     officialWebsite: "",
     description: "Hydrating Korean sunscreen.",
     howToUse: "Use every morning.",
-    whyRecommended: [
-      "Very hydrating",
-      "No white cast",
-      "Premium finish",
-    ],
+    whyRecommended: ["Very hydrating", "No white cast", "Premium finish"],
   },
 
   {
@@ -931,11 +772,7 @@ const spotTreatments = [
     officialWebsite: "",
     description: "Quick spot correction for acne.",
     howToUse: "Apply only on affected areas.",
-    whyRecommended: [
-      "Reduces inflammation",
-      "Works overnight",
-      "Easy to use",
-    ],
+    whyRecommended: ["Reduces inflammation", "Works overnight", "Easy to use"],
   },
 
   {
@@ -953,11 +790,7 @@ const spotTreatments = [
     officialWebsite: "",
     description: "Hydrocolloid acne patches.",
     howToUse: "Stick on clean dry acne overnight.",
-    whyRecommended: [
-      "Protects acne",
-      "Absorbs impurities",
-      "Reduces picking",
-    ],
+    whyRecommended: ["Protects acne", "Absorbs impurities", "Reduces picking"],
   },
 
   {
@@ -975,11 +808,7 @@ const spotTreatments = [
     officialWebsite: "",
     description: "Controls recurring acne breakouts.",
     howToUse: "Apply on breakout-prone areas.",
-    whyRecommended: [
-      "Prevents future acne",
-      "Controls oil",
-      "Clears pores",
-    ],
+    whyRecommended: ["Prevents future acne", "Controls oil", "Clears pores"],
   },
 ];
 

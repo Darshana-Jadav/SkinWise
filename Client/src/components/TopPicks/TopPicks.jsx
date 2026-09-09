@@ -1,84 +1,97 @@
 import "./TopPicks.css";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 
-import products from "../../data/products";
 import ProductCard from "../ProductCard/ProductCard";
+import { getProducts } from "../../services/productService";
 
 function TopPicks() {
+  const [products, setProducts] = useState([]);
+  const [selectedConcern, setSelectedConcern] = useState("All");
 
-    const [selectedConcern, setSelectedConcern] = useState("All");
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await getProducts();
+        setProducts(data);
+      } catch (err) {
+        console.error("Failed to load products:", err);
+      }
+    };
 
-    const filteredProducts =
-        selectedConcern === "All"
-            ? products
-            : products.filter(
-                  (product) => product.concern === selectedConcern
-              );
+    fetchProducts();
+  }, []);
 
-    const filters = [
-        "All",
-        "Acne",
-        "Dry Skin",
-        "Oily Skin",
-        "Pigmentation",
-        "Sensitive Skin",
-    ];
+  const filters = [
+    "All",
+    "Acne",
+    "Dry Skin",
+    "Oily Skin",
+    "Pigmentation",
+    "Sensitive Skin",
+  ];
 
-    return (
-        <section className="top-picks">
+  const concernMap = {
+    Acne: "acne",
+    "Dry Skin": "dry-skin",
+    "Oily Skin": "oily-skin",
+    Pigmentation: "hyperpigmentation",
+    "Sensitive Skin": "sensitive-skin",
+  };
 
-            <div className="container">
+  const filteredProducts = useMemo(() => {
+    if (selectedConcern === "All") {
+      return products.slice(0, 8);
+    }
 
-                <div className="section-title">
+    return products
+      .filter((product) =>
+        product.concerns?.some(
+          (concern) => concern.name === concernMap[selectedConcern]
+        )
+      )
+      .slice(0, 8);
+  }, [products, selectedConcern]);
 
-                    <p>RECOMMENDATIONS</p>
+  return (
+    <section className="top-picks" id="top-picks">
+      <div className="container">
 
-                    <h2>Top Picks For You</h2>
+        <div className="section-title">
+          <p>RECOMMENDATIONS</p>
+          <h2>Top Picks For You</h2>
+        </div>
 
-                </div> 
+        <div className="filters">
+          {filters.map((filter) => (
+            <button
+              key={filter}
+              onClick={() => setSelectedConcern(filter)}
+              className={selectedConcern === filter ? "active" : ""}
+            >
+              {filter}
+            </button>
+          ))}
+        </div>
 
-                <div className="filters">
+        <div className="products-grid">
+          {filteredProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              {...product}
+            />
+          ))}
+        </div>
 
-                    {filters.map((filter) => (
+        <div className="explore-more">
+          <Link to="/products" className="explore-btn">
+            Explore More →
+          </Link>
+        </div>
 
-                        <button
-                            key={filter}
-                            onClick={() => setSelectedConcern(filter)}
-                            className={
-                                selectedConcern === filter
-                                    ? "active"
-                                    : ""
-                            }
-                        >
-                            {filter}
-                        </button>
-
-                    ))}
-
-                </div>
-
-                <div className="products-grid">
-
-                    {filteredProducts.map((product) => (
-
-                        <ProductCard
-                            key={product.id}
-                            id={product.id}
-                            brand={product.brand}
-                            name={product.name}
-                            price={product.price}
-    
-                            image={product.image}
-                        />
-
-                    ))}
-
-                </div>
-
-            </div>
-
-        </section>
-    );
+      </div>
+    </section>
+  );
 }
 
 export default TopPicks;

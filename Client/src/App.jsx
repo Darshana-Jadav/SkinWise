@@ -13,51 +13,69 @@ import Navbar from "./components/Navbar/Navbar";
 import Home from "./pages/Home/Home";
 import Learn from "./pages/Learn/Learn";
 import ConcernDetails from "./pages/ConcernDetails/ConcernDetails";
-import ProductDetails from "./pages/ProductDetails/ProductDetails";
-import Login from "./pages/Login/Login";
+// import ProductDetails from "./pages/ProductDetails/ProductDetails";
+import Login from "./pages/Auth/Login";
 import NotFound from "./pages/NotFound/NotFound";
 import Quiz from "./pages/Quiz/Quiz";
 import Recommendations from "./pages/Recommendations/Recommendations";
-
+import Products from "./pages/Products/Products";
+import About from "./pages/About/About";
+import Register from "./pages/Auth/Register";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Favorites from "./pages/Favorites/Favorites";
 
 function App() {
   return (
     <>
       <Navbar />
+        
+        <Routes>
 
-      <Routes>
-          
-        <Route path="/" element={<Home />} />
+  <Route path="/" element={<Home />} />
 
-        <Route path="/learn" element={<Learn />} />
+  <Route path="/learn" element={<Learn />} />
 
-        <Route
-          path="/learn/:id"
-          element={<ConcernDetails />}
-        />
+  <Route
+    path="/learn/:slug"
+    element={<ConcernDetails />}
+  />
 
-        <Route
-          path="/product/:id"
-          element={<ProductDetails />}
-        />
+  <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+  <Route path="/register" element={<Register />} />
 
-        <Route
-          path="*"
-          element={<NotFound />}
-        />
+  <Route
+    path="/quiz"
+    element={
+      <ProtectedRoute>
+        <Quiz />
+      </ProtectedRoute>
+    }
+  />
 
-        <Route
-          path="/recommendations"
-          element={<Recommendations />}
-        />
+  <Route
+    path="/recommendations"
+    element={
+      <ProtectedRoute>
+        <Recommendations />
+      </ProtectedRoute>
+    }
+  />
 
-        <Route path="/quiz" element={<Quiz />} />
-      </Routes>
+  <Route path="/products" element={<Products />} />
+
+  <Route path="/favorites" element={<Favorites />} />
+
+  <Route path="/about" element={<About />} />
+
+  <Route
+    path="*"
+    element={<NotFound />}
+  />
+
+</Routes>
+      
+
     </>
   );
 }

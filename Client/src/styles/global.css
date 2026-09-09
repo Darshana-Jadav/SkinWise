@@ -47,3 +47,36 @@ h1,h2,h3,h4,h5,h6{
     max-width: 1600px;
     margin: 0 auto;
 }
+
+/* Better responsive defaults */
+
+section{
+    width:100%;
+}
+
+input,
+button,
+textarea,
+select{
+    max-width:100%;
+}
+
+@media (max-width:768px){
+
+    .container{
+        width:min(100%,92%);
+    }
+
+    h1{
+        line-height:1.15;
+    }
+
+}
+
+@media (max-width:480px){
+
+    .container{
+        width:92%;
+    }
+
+}

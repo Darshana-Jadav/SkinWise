@@ -1,0 +1,24 @@
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px;
+  margin-bottom: 25px;
+
+  border: none;
+  border-radius: 30px;
+
+  background: #2E8B57;
+  color: white;
+
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+
+  transition: all 0.25s ease;
+}
+
+.back-btn:hover {
+  background: #256f46;
+  transform: translateX(-2px);
+}

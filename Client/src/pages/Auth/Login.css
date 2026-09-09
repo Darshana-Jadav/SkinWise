@@ -1,0 +1,88 @@
+.login-page{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f7f8fc;
+}
+
+.login-card{
+    width:380px;
+    background:white;
+    padding:40px;
+    border-radius:16px;
+    box-shadow:0 8px 25px rgba(0,0,0,.08);
+}
+
+.login-card h1{
+    margin-bottom:8px;
+}
+
+.login-card p{
+    color:#666;
+    margin-bottom:20px;
+}
+
+.login-card form{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.login-card input{
+    padding:14px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    font-size:15px;
+}
+
+.login-card button{
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    background:#6c63ff;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.login-card button:hover{
+    background:#564fd8;
+}
+
+.error{
+    color:red;
+    font-size:14px;
+}
+
+.register-text{
+    margin-top:18px;
+    text-align:center;
+}
+
+.register-text a{
+    color:#6c63ff;
+    text-decoration:none;
+    font-weight:600;
+}
+
+@media (max-width:768px){
+
+    .auth-card{
+        padding:30px 24px;
+    }
+
+}
+
+@media (max-width:480px){
+
+    .auth-card{
+        width:100%;
+        padding:24px 18px;
+    }
+
+    .auth-card h1{
+        font-size:1.8rem;
+    }
+
+}

@@ -1,0 +1,52 @@
+.product-skeleton{
+    border-radius:20px;
+    overflow:hidden;
+    background:#fff;
+    padding:16px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.skeleton-img,
+.skeleton-text,
+.skeleton-btn{
+    background:linear-gradient(
+        90deg,
+        #f0f0f0 25%,
+        #e4e4e4 50%,
+        #f0f0f0 75%
+    );
+    background-size:200% 100%;
+    animation:shimmer 1.3s infinite;
+}
+
+.skeleton-img{
+    height:220px;
+    border-radius:14px;
+}
+
+.skeleton-title{
+    height:20px;
+    margin-top:16px;
+    width:75%;
+}
+
+.skeleton-brand{
+    height:16px;
+    margin-top:12px;
+    width:45%;
+}
+
+.skeleton-btn{
+    height:42px;
+    margin-top:18px;
+    border-radius:12px;
+}
+
+@keyframes shimmer{
+    0%{
+        background-position:200% 0;
+    }
+    100%{
+        background-position:-200% 0;
+    }
+}

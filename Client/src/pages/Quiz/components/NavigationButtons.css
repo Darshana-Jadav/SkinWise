@@ -36,3 +36,18 @@
 .secondary:hover:not(:disabled) {
   background: #e7e1dc;
 }
+
+
+@media (max-width:480px){
+
+    .navigation-buttons{
+        flex-direction:column;
+        gap:12px;
+    }
+
+    .nav-btn{
+        width:100%;
+        padding:14px;
+    }
+
+}

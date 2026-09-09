@@ -1,12 +1,12 @@
 import heroModel from "../../assets/images/hero/hero-model.jpg";
 import "./Hero.css";
-import { useNavigate } from "react-router-dom";
+
 
 import SearchBar from "../SearchBar/SearchBar";
-import ConcernChips from "../ConcernChips/ConcernChips";
+// import ConcernChips from "../ConcernChips/ConcernChips";
 
 function Hero() {
-  const navigate = useNavigate();
+  
 
 
     return(
@@ -34,20 +34,15 @@ function Hero() {
                     <p className="hero-description">
 
                         Science-backed skincare recommendations
-                        tailored to your skin concern and budget.
+                        tailored to your skin concern.
 
                     </p>
 
                     <SearchBar/>
 
-                    <ConcernChips/>
+                    
 
-                    <button
-                      className="hero-btn"
-                      onClick={() => navigate("/quiz")}
-                    >
-                    Take Skin Quiz
-                    </button>
+                    
 
                 </div>
 
@@ -58,9 +53,11 @@ function Hero() {
                     <div className="hero-bg"></div>
 
                         <img
-                        src={heroModel}
-                        alt="Healthy glowing skin"
-                        className="hero-image"
+                           src={heroModel}
+                           alt="Healthy glowing skin"
+                           className="hero-image"
+                           loading="eager"
+                           decoding="async"
                         />
 
                         <div className="badge badge-one">

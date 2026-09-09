@@ -1,61 +1,83 @@
-// import ScoreBadge from "./ScoreBadge";
 import WhyRecommended from "./WhyRecommended";
-
 import "./RecommendationCard.css";
 
-import { useNavigate } from "react-router-dom";
-
 function RecommendationCard({ product }) {
-  const navigate = useNavigate();
-
-//   const handleViewDetails = () => {
-//     navigate(`/products/${product.id}`);
-//   };
-
   return (
     <div className="recommendation-card">
       <div className="product-image">
         {product.image ? (
-          <img
-            src={product.image}
-            alt={product.name}
-          />
+          <img src={product.image} alt={product.name} />
         ) : (
           <div className="image-placeholder">
-            No Image
+            No Image Available
           </div>
         )}
       </div>
 
       <div className="product-info">
+        <span className="category-badge">
+          {product.category}
+        </span>
+
         <h2>{product.name}</h2>
 
-        <p className="brand">
-          <strong>Brand:</strong> {product.brand}
-        </p>
-
-        <p className="category">
-          <strong>Category:</strong> {product.category}
-        </p>
+        <p className="brand">{product.brand}</p>
 
         <div className="rating">
-          ⭐ {product.rating} ({product.ratingCount} Reviews)
+          ⭐ {product.rating}
+          <span> ({product.ratingCount} Reviews)</span>
         </div>
 
-        <p className="description">
-          {product.description}
-        </p>
+        <div className="section">
+          <h4>Suitable For</h4>
 
-        <WhyRecommended
-          reasons={product.whyRecommended}
-        />
+          <div className="tags">
+            {product.skinTypes?.map(({ skinType }) => (
+              <span
+                key={skinType.id}
+                className="tag"
+              >
+                {skinType.name}
+              </span>
+            ))}
+          </div>
+        </div>
 
-        <button
-           className="view-button"
-           onClick={() => navigate(`/product/${product.id}`)}
-        >
-         View Details
-        </button>
+        <div className="section">
+          <h4>Key Ingredients</h4>
+
+          <div className="tags">
+            {product.ingredients
+              ?.slice(0, 4)
+              .map(({ ingredient }) => (
+                <span
+                  key={ingredient.id}
+                  className="tag ingredient"
+                >
+                  {ingredient.name}
+                </span>
+              ))}
+          </div>
+        </div>
+
+        <div className="section">
+          <h4>Why Recommended</h4>
+
+          <WhyRecommended
+            reasons={product.whyRecommended || []}
+          />
+        </div>
+
+        {product.officialWebsite && (
+          <a
+            href={product.officialWebsite}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="official-btn"
+          >
+            Visit Official Website →
+          </a>
+        )}
       </div>
     </div>
   );

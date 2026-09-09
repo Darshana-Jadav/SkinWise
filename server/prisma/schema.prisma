@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  favorites Favorite[]
+}
+
+model Product {
+  id               Int      @id @default(autoincrement())
+  name             String
+  brand            String
+  category         String
+  description      String?
+  image            String?
+  price            Float?
+  rating           Float?
+  ratingCount      Int?
+  sensitivitySafe  Boolean  @default(false)
+  officialWebsite  String?
+  howToUse         String?
+  whyRecommended   Json?
+  productUrl       String?
+  createdAt        DateTime @default(now())
+
+  concerns         ProductConcern[]
+  ingredients      ProductIngredient[]
+  skinTypes        ProductSkinType[]
+  favorites        Favorite[]
+}
+
+model Concern {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+
+  products ProductConcern[]
+}
+
+model Ingredient {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+
+  products ProductIngredient[]
+}
+
+model SkinType {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+
+  products ProductSkinType[]
+}
+
+model ProductConcern {
+  productId Int
+  concernId Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  concern Concern @relation(fields: [concernId], references: [id], onDelete: Cascade)
+
+  @@id([productId, concernId])
+}
+
+model ProductIngredient {
+  productId    Int
+  ingredientId Int
+
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@id([productId, ingredientId])
+}
+
+model ProductSkinType {
+  productId  Int
+  skinTypeId Int
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  skinType SkinType @relation(fields: [skinTypeId], references: [id], onDelete: Cascade)
+
+  @@id([productId, skinTypeId])
+}
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+model EmailVerification {
+  id        Int      @id @default(autoincrement())
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}

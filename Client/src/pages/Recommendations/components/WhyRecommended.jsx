@@ -1,7 +1,7 @@
 import "./WhyRecommended.css";
 
 function WhyRecommended({ reasons }) {
-  if (!reasons || reasons.length === 0) {
+  if (!Array.isArray(reasons) || reasons.length === 0) {
     return null;
   }
 
@@ -10,8 +10,8 @@ function WhyRecommended({ reasons }) {
       <h4>Why we recommend it</h4>
 
       <ul>
-        {reasons.map((reason) => (
-          <li key={reason}>✔ {reason}</li>
+        {reasons.map((reason, index) => (
+          <li key={index}>✔ {reason}</li>
         ))}
       </ul>
     </div>

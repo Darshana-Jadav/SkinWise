@@ -1,18 +1,22 @@
 import { Link } from "react-router-dom";
-import concerns from "../../data/concerns";
+import concerns from "../../data/Concerns";
 import "./Learn.css";
+import BackButton from "../../components/BackButton/BackButton";
+
 
 function Learn() {
   return (
     <div className="learn-page">
       <div className="container">
+        <BackButton />
 
         <div className="learn-header">
           <h1>Learn About Your Skin</h1>
+
           <p>
-            Understand your skin concerns, learn what causes them,
-            discover ingredients that help, and find the right skincare
-            products.
+            Explore different skin concerns, understand what causes them,
+            learn effective ingredients, build the right skincare routine,
+            and discover dermatologist-backed skincare practices.
           </p>
         </div>
 
@@ -20,29 +24,34 @@ function Learn() {
 
           {concerns.map((concern) => (
 
-            <div className="concern-card" key={concern.id}>
+            <div className="concern-card">
 
-              <img
-                src={concern.image}
-                alt={concern.title}
-              />
+    <img
+        src={concern.image}
+        alt={concern.title}
+        className="concern-image"
+        loading="lazy"
+        decoding="async"
+    />
 
-              <div className="concern-content">
+    <div className="concern-content">
 
-                <h2>{concern.title}</h2>
+        <h2>{concern.title}</h2>
 
-                <p>{concern.shortDescription}</p>
+        
 
-                <Link
-                  to={`/learn/${concern.id}`}
-                  className="learn-more-btn"
-                >
-                  Learn More
-                </Link>
+        
 
-              </div>
+        <Link
+            to={`/learn/${concern.slug}`}
+            className="learn-more-btn"
+        >
+            Read Complete Guide →
+        </Link>
 
-            </div>
+    </div>
+
+</div>
 
           ))}
 

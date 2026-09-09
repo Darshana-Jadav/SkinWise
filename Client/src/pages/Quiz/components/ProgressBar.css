@@ -21,3 +21,17 @@
   font-weight: 600;
   color: #666;
 }
+
+
+@media (max-width:480px){
+
+    .progress-wrapper{
+        height:12px;
+        margin-bottom:28px;
+    }
+
+    .progress-text{
+        font-size:14px;
+    }
+
+}

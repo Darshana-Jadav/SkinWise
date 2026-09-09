@@ -1,5 +1,5 @@
 import { useState } from "react";
-import placeholder from "../../assets/images/placeholder/product-placeholder.webp";
+import placeholder from "../../assets/images/placeholder/product-placeholder.jpg";
 
 const ProductImage = ({ src, alt, className }) => {
   const [image, setImage] = useState(src);
