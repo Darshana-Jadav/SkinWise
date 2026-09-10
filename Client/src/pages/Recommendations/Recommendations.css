@@ -73,7 +73,6 @@
     box-shadow:0 8px 20px rgba(0,0,0,.12);
 }
 
-
 @media (max-width:768px){
 
     .recommendations-page{
@@ -116,3 +115,5 @@
     }
 
 }
+/* Shown when strict matching found too few products. */
+

@@ -29,3 +29,16 @@
     }
 
 }
+.quiz-error{
+    margin-top:14px;
+    text-align:center;
+    color:#c0392b;
+    font-size:14.5px;
+    font-weight:500;
+}
+
+.quiz-loading{
+    margin-top:15px;
+    text-align:center;
+    font-weight:600;
+}

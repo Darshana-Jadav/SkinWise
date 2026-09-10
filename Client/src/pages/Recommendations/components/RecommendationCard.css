@@ -133,3 +133,18 @@
 }
 
 }
+
+/* =========================================================
+   MATCH DETAILS
+   Tags for the concerns a product answers for this user.
+========================================================= */
+
+.tag.concern{
+    background:#eef6f4;
+    color:#3F756B;
+    text-transform:capitalize;
+}
+
+.tag{
+    text-transform:capitalize;
+}

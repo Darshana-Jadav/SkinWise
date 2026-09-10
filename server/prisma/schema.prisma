@@ -103,13 +103,35 @@ model Favorite {
   @@unique([userId, productId])
 }
 
-model EmailVerification {
-  id        Int      @id @default(autoincrement())
-  email     String
-  codeHash  String
-  expiresAt DateTime
-  attempts  Int      @default(0)
-  createdAt DateTime @default(now())
+enum VerificationPurpose {
+  LOGIN
+  PASSWORD_RESET
+}
 
-  @@index([email])
+model EmailVerification {
+  id                  Int                 @id @default(autoincrement())
+
+  /// Opaque public handle sent to the client. The numeric id is never exposed.
+  token               String              @unique
+
+  email               String
+  codeHash            String
+  purpose             VerificationPurpose @default(LOGIN)
+
+  expiresAt           DateTime
+  attempts            Int                 @default(0)
+
+  /// Updated on every send, so the resend cooldown cannot be bypassed.
+  lastSentAt          DateTime            @default(now())
+
+  /// Set once the code has been verified (PASSWORD_RESET flow only).
+  verifiedAt          DateTime?
+
+  /// Short-lived credential handed out after a reset code is verified.
+  resetTokenHash      String?             @unique
+  resetTokenExpiresAt DateTime?
+
+  createdAt           DateTime            @default(now())
+
+  @@index([email, purpose])
 }

@@ -21,6 +21,7 @@ import Recommendations from "./pages/Recommendations/Recommendations";
 import Products from "./pages/Products/Products";
 import About from "./pages/About/About";
 import Register from "./pages/Auth/Register";
+import ForgotPassword from "./pages/Auth/ForgotPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Favorites from "./pages/Favorites/Favorites";
 
@@ -43,6 +44,11 @@ function App() {
   <Route path="/login" element={<Login />} />
 
   <Route path="/register" element={<Register />} />
+
+  <Route
+    path="/forgot-password"
+    element={<ForgotPassword />}
+  />
 
   <Route
     path="/quiz"

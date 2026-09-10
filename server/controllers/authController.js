@@ -1,89 +1,150 @@
 import prisma from "../utils/prisma.js";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-import crypto from "crypto";
-import nodemailer from "nodemailer";
 import generateToken from "../utils/generateToken.js";
 
+import {
+  sendLoginCodeEmail,
+  sendPasswordResetCodeEmail,
+} from "../utils/mailer.js";
+
+import {
+  generateOtp,
+  hashOtp,
+  compareOtp,
+  generateOpaqueToken,
+  hashOpaqueToken,
+  minutesFromNow,
+  remainingCooldownSeconds,
+  secondsUntil,
+  isValidOtpFormat,
+  LOGIN_OTP_TTL_MINUTES,
+  RESET_OTP_TTL_MINUTES,
+  RESET_TOKEN_TTL_MINUTES,
+  RESEND_COOLDOWN_SECONDS,
+  MAX_OTP_ATTEMPTS,
+} from "../utils/otp.js";
+
+import {
+  normalizeEmail,
+  validatePassword,
+} from "../utils/validators.js";
+
 /* =========================================================
-   EMAIL TRANSPORT
+   SHARED HELPERS
 ========================================================= */
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
+const PURPOSE = {
+  LOGIN: "LOGIN",
+  PASSWORD_RESET: "PASSWORD_RESET",
+};
+
+/* Public shape of a user. Never includes the password hash. */
+const publicUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
 });
 
-/* =========================================================
-   SEND OTP EMAIL
-========================================================= */
-
-const sendVerificationEmail = async (email, code) => {
-  await transporter.sendMail({
-    from: `"SkinWise" <${process.env.EMAIL_USER}>`,
-    to: email,
-    subject: "Your SkinWise Verification Code",
-
-    text: `Your SkinWise verification code is ${code}. This code will expire in 10 minutes.`,
-
-    html: `
-      <div style="
-        font-family: Arial, sans-serif;
-        max-width: 520px;
-        margin: 0 auto;
-        padding: 30px;
-        background: #f7f4ea;
-        border-radius: 12px;
-      ">
-
-        <h2 style="
-          color: #4F8F82;
-          margin-bottom: 10px;
-        ">
-          SkinWise
-        </h2>
-
-        <p style="color: #333;">
-          We received a login request for your SkinWise account.
-        </p>
-
-        <p style="color: #333;">
-          Your verification code is:
-        </p>
-
-        <div style="
-          font-size: 32px;
-          font-weight: bold;
-          letter-spacing: 8px;
-          color: #4F8F82;
-          background: #ffffff;
-          padding: 18px;
-          text-align: center;
-          border-radius: 10px;
-          margin: 20px 0;
-        ">
-          ${code}
-        </div>
-
-        <p style="color: #555;">
-          This code will expire in <strong>10 minutes</strong>.
-        </p>
-
-        <p style="
-          color: #777;
-          font-size: 13px;
-          margin-top: 25px;
-        ">
-          If you didn't try to log in to SkinWise, you can safely ignore this email.
-        </p>
-
-      </div>
-    `,
+/*
+  Drops every previous verification of this purpose for the email,
+  so a newly issued code always invalidates the older one.
+*/
+const clearVerifications = (email, purpose) =>
+  prisma.emailVerification.deleteMany({
+    where: { email, purpose },
   });
+
+/* Creates a fresh verification row. */
+const createVerification = async (email, purpose, ttlMinutes) => {
+  const code = generateOtp();
+  const codeHash = await hashOtp(code);
+  const verificationToken = generateOpaqueToken();
+
+  await clearVerifications(email, purpose);
+
+  const record = await prisma.emailVerification.create({
+    data: {
+      token: verificationToken,
+      email,
+      codeHash,
+      purpose,
+      expiresAt: minutesFromNow(ttlMinutes),
+      attempts: 0,
+      lastSentAt: new Date(),
+    },
+  });
+
+  return { verificationToken, code, record };
 };
+
+/*
+  Looks a verification up by its opaque handle and validates
+  purpose, existence, expiry and attempt count.
+
+  Returns { record } on success or { error: { status, message } }.
+  Expired / exhausted records are deleted on the way out.
+*/
+const loadVerification = async (verificationToken, purpose) => {
+  if (typeof verificationToken !== "string" || !verificationToken) {
+    return {
+      error: {
+        status: 400,
+        message: "Verification session is missing. Please start again.",
+      },
+    };
+  }
+
+  const record = await prisma.emailVerification.findUnique({
+    where: { token: verificationToken },
+  });
+
+  if (!record || record.purpose !== purpose) {
+    return {
+      error: {
+        status: 400,
+        message: "Verification session not found. Please start again.",
+      },
+    };
+  }
+
+  if (new Date() > record.expiresAt) {
+    await prisma.emailVerification.delete({ where: { id: record.id } });
+
+    return {
+      error: {
+        status: 400,
+        message: "This code has expired. Please request a new one.",
+      },
+    };
+  }
+
+  if (record.attempts >= MAX_OTP_ATTEMPTS) {
+    await prisma.emailVerification.delete({ where: { id: record.id } });
+
+    return {
+      error: {
+        status: 429,
+        message: "Too many incorrect attempts. Please start again.",
+      },
+    };
+  }
+
+  return { record };
+};
+
+/* Housekeeping: removes rows whose code already expired. */
+const pruneExpired = (email) =>
+  prisma.emailVerification.deleteMany({
+    where: { email, expiresAt: { lt: new Date() } },
+  });
+
+/* Message shown when an incorrect code is submitted. */
+const wrongCodeMessage = (attemptsLeft) =>
+  attemptsLeft
+    ? `Incorrect code. ${attemptsLeft} ${
+        attemptsLeft === 1 ? "attempt" : "attempts"
+      } remaining.`
+    : "Too many incorrect attempts. Please start again.";
 
 /* =========================================================
    REGISTER
@@ -100,12 +161,26 @@ export const register = async (req, res) => {
       });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = normalizeEmail(email);
+
+    if (!normalizedEmail) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address",
+      });
+    }
+
+    const passwordError = validatePassword(password);
+
+    if (passwordError) {
+      return res.status(400).json({
+        success: false,
+        message: passwordError,
+      });
+    }
 
     const existingUser = await prisma.user.findUnique({
-      where: {
-        email: normalizedEmail,
-      },
+      where: { email: normalizedEmail },
     });
 
     if (existingUser) {
@@ -119,7 +194,7 @@ export const register = async (req, res) => {
 
     const user = await prisma.user.create({
       data: {
-        name: name.trim(),
+        name: String(name).trim(),
         email: normalizedEmail,
         password: hashedPassword,
       },
@@ -131,13 +206,8 @@ export const register = async (req, res) => {
       success: true,
       message: "User registered successfully",
       token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-      },
+      user: publicUser(user),
     });
-
   } catch (error) {
     console.error("Register error:", error);
 
@@ -149,7 +219,7 @@ export const register = async (req, res) => {
 };
 
 /* =========================================================
-   LOGIN
+   LOGIN  ->  step 1, credentials only, no JWT yet
 ========================================================= */
 
 export const login = async (req, res) => {
@@ -163,12 +233,17 @@ export const login = async (req, res) => {
       });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = normalizeEmail(email);
+
+    if (!normalizedEmail) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
 
     const user = await prisma.user.findUnique({
-      where: {
-        email: normalizedEmail,
-      },
+      where: { email: normalizedEmail },
     });
 
     if (!user) {
@@ -178,10 +253,7 @@ export const login = async (req, res) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
       return res.status(401).json({
@@ -192,72 +264,39 @@ export const login = async (req, res) => {
 
     /* -----------------------------------------
        Credentials are correct.
-       DO NOT create JWT yet.
+       DO NOT create a JWT yet.
     ----------------------------------------- */
 
-    const code = crypto.randomInt(100000, 1000000).toString();
+    await pruneExpired(normalizedEmail);
 
-    const codeHash = await bcrypt.hash(code, 10);
-
-    const expiresAt = new Date(
-      Date.now() + 10 * 60 * 1000
+    const { verificationToken, code, record } = await createVerification(
+      normalizedEmail,
+      PURPOSE.LOGIN,
+      LOGIN_OTP_TTL_MINUTES
     );
 
-    /* Remove previous OTPs for this email */
-
-    await prisma.emailVerification.deleteMany({
-      where: {
-        email: normalizedEmail,
-      },
-    });
-
-    /* Create new OTP */
-
-    const verification = await prisma.emailVerification.create({
-      data: {
-        email: normalizedEmail,
-        codeHash,
-        expiresAt,
-        attempts: 0,
-      },
-    });
-
-    /* Send OTP */
-
     try {
-      await sendVerificationEmail(
-        normalizedEmail,
-        code
-      );
+      await sendLoginCodeEmail(normalizedEmail, code, LOGIN_OTP_TTL_MINUTES);
     } catch (emailError) {
+      console.error("Login code email error:", emailError.message);
 
-      console.error(
-        "Email sending error:",
-        emailError
-      );
+      await prisma.emailVerification.delete({ where: { id: record.id } });
 
-      await prisma.emailVerification.delete({
-        where: {
-          id: verification.id,
-        },
-      });
-
-      return res.status(500).json({
+      return res.status(502).json({
         success: false,
-        message:
-          "Unable to send verification code. Please try again.",
+        message: "Unable to send the verification code. Please try again.",
       });
     }
 
     return res.status(200).json({
       success: true,
-      message:
-        "Verification code sent to your email",
+      message: "Verification code sent to your email",
       verificationRequired: true,
-      verificationId: verification.id,
+      verificationToken,
       email: normalizedEmail,
+      expiresInSeconds: secondsUntil(record.expiresAt),
+      resendCooldownSeconds: RESEND_COOLDOWN_SECONDS,
     });
-
   } catch (error) {
     console.error("Login error:", error);
 
@@ -269,135 +308,71 @@ export const login = async (req, res) => {
 };
 
 /* =========================================================
-   VERIFY OTP
+   VERIFY LOGIN OTP  ->  step 2, the JWT is issued here
 ========================================================= */
 
 export const verifyOtp = async (req, res) => {
   try {
-    const { verificationId, code } = req.body;
+    const { verificationToken, code } = req.body;
 
-    if (!verificationId || !code) {
+    if (!isValidOtpFormat(code)) {
       return res.status(400).json({
         success: false,
-        message: "Verification ID and code are required",
+        message: "Please enter the 6-digit code",
       });
     }
 
-    const verification =
-      await prisma.emailVerification.findUnique({
-        where: {
-          id: Number(verificationId),
-        },
-      });
-
-    if (!verification) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Verification request not found. Please login again.",
-      });
-    }
-
-    /* Check expiration */
-
-    if (new Date() > verification.expiresAt) {
-
-      await prisma.emailVerification.delete({
-        where: {
-          id: verification.id,
-        },
-      });
-
-      return res.status(400).json({
-        success: false,
-        message:
-          "Verification code has expired. Please login again.",
-      });
-    }
-
-    /* Limit attempts */
-
-    if (verification.attempts >= 5) {
-
-      await prisma.emailVerification.delete({
-        where: {
-          id: verification.id,
-        },
-      });
-
-      return res.status(429).json({
-        success: false,
-        message:
-          "Too many incorrect attempts. Please login again.",
-      });
-    }
-
-    /* Compare OTP */
-
-    const isValid = await bcrypt.compare(
-      code.toString(),
-      verification.codeHash
+    const { record, error } = await loadVerification(
+      verificationToken,
+      PURPOSE.LOGIN
     );
 
-    if (!isValid) {
-
-      await prisma.emailVerification.update({
-        where: {
-          id: verification.id,
-        },
-
-        data: {
-          attempts: {
-            increment: 1,
-          },
-        },
-      });
-
-      return res.status(400).json({
+    if (error) {
+      return res.status(error.status).json({
         success: false,
-        message: "Invalid verification code",
+        message: error.message,
       });
     }
 
-    /* -----------------------------------------
-       OTP CORRECT
-       NOW we create JWT
-    ----------------------------------------- */
+    const isValid = await compareOtp(code.trim(), record.codeHash);
+
+    if (!isValid) {
+      const updated = await prisma.emailVerification.update({
+        where: { id: record.id },
+        data: { attempts: { increment: 1 } },
+      });
+
+      const attemptsLeft = Math.max(0, MAX_OTP_ATTEMPTS - updated.attempts);
+
+      return res.status(400).json({
+        success: false,
+        message: wrongCodeMessage(attemptsLeft),
+        attemptsLeft,
+      });
+    }
 
     const user = await prisma.user.findUnique({
-      where: {
-        email: verification.email,
-      },
+      where: { email: record.email },
     });
+
+    /* The code is consumed whether or not the account still exists. */
+    await prisma.emailVerification.delete({ where: { id: record.id } });
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found",
+        message: "Account not found",
       });
     }
 
     const token = generateToken(user.id);
 
-    /* OTP can no longer be reused */
-
-    await prisma.emailVerification.delete({
-      where: {
-        id: verification.id,
-      },
-    });
-
     return res.status(200).json({
       success: true,
       message: "Login successful",
       token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-      },
+      user: publicUser(user),
     });
-
   } catch (error) {
     console.error("OTP verification error:", error);
 
@@ -409,111 +384,420 @@ export const verifyOtp = async (req, res) => {
 };
 
 /* =========================================================
-   RESEND OTP
+   RESEND LOGIN OTP
 ========================================================= */
 
 export const resendOtp = async (req, res) => {
   try {
-    const { verificationId } = req.body;
+    const { verificationToken } = req.body;
 
-    if (!verificationId) {
-      return res.status(400).json({
-        success: false,
-        message: "Verification ID is required",
-      });
-    }
-
-    const verification =
-      await prisma.emailVerification.findUnique({
-        where: {
-          id: Number(verificationId),
-        },
-      });
-
-    if (!verification) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Verification request not found. Please login again.",
-      });
-    }
-
-    /* Prevent rapid resend */
-
-    const secondsSinceCreation =
-      (Date.now() -
-        new Date(verification.createdAt).getTime()) /
-      1000;
-
-    if (secondsSinceCreation < 60) {
-      const remaining = Math.ceil(
-        60 - secondsSinceCreation
-      );
-
-      return res.status(429).json({
-        success: false,
-        message:
-          `Please wait ${remaining} seconds before requesting another code.`,
-      });
-    }
-
-    const code = crypto.randomInt(
-      100000,
-      1000000
-    ).toString();
-
-    const codeHash = await bcrypt.hash(code, 10);
-
-    const expiresAt = new Date(
-      Date.now() + 10 * 60 * 1000
+    const { record, error } = await loadVerification(
+      verificationToken,
+      PURPOSE.LOGIN
     );
 
-    const updatedVerification =
-      await prisma.emailVerification.update({
-        where: {
-          id: verification.id,
-        },
-
-        data: {
-          codeHash,
-          expiresAt,
-          attempts: 0,
-        },
+    if (error) {
+      return res.status(error.status).json({
+        success: false,
+        message: error.message,
       });
+    }
+
+    const cooldown = remainingCooldownSeconds(record.lastSentAt);
+
+    if (cooldown > 0) {
+      return res.status(429).json({
+        success: false,
+        message: `Please wait ${cooldown} seconds before requesting another code.`,
+        retryAfterSeconds: cooldown,
+      });
+    }
+
+    /* A new code replaces the old one and resets the attempt counter. */
+
+    const code = generateOtp();
+    const codeHash = await hashOtp(code);
+
+    const updated = await prisma.emailVerification.update({
+      where: { id: record.id },
+      data: {
+        codeHash,
+        expiresAt: minutesFromNow(LOGIN_OTP_TTL_MINUTES),
+        attempts: 0,
+        lastSentAt: new Date(),
+      },
+    });
 
     try {
-
-      await sendVerificationEmail(
-        verification.email,
-        code
-      );
-
+      await sendLoginCodeEmail(record.email, code, LOGIN_OTP_TTL_MINUTES);
     } catch (emailError) {
+      console.error("Resend login code email error:", emailError.message);
 
-      console.error(
-        "Resend email error:",
-        emailError
-      );
-
-      return res.status(500).json({
+      return res.status(502).json({
         success: false,
-        message:
-          "Unable to resend verification code.",
+        message: "Unable to resend the verification code. Please try again.",
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "New verification code sent",
-      verificationId: updatedVerification.id,
+      message: "A new verification code has been sent",
+      verificationToken: updated.token,
+      expiresInSeconds: secondsUntil(updated.expiresAt),
+      resendCooldownSeconds: RESEND_COOLDOWN_SECONDS,
+    });
+  } catch (error) {
+    console.error("Resend OTP error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+/* =========================================================
+   FORGOT PASSWORD  ->  step 1, request a reset code
+
+   The response never reveals whether the account exists.
+========================================================= */
+
+const GENERIC_FORGOT_MESSAGE =
+  "If an account exists with this email, a verification code has been sent.";
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    const normalizedEmail = normalizeEmail(email);
+
+    if (!normalizedEmail) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address",
+      });
+    }
+
+    /* Identical body whether or not the account exists. */
+    const genericResponse = (verificationToken) =>
+      res.status(200).json({
+        success: true,
+        message: GENERIC_FORGOT_MESSAGE,
+        verificationToken,
+        email: normalizedEmail,
+        expiresInSeconds: RESET_OTP_TTL_MINUTES * 60,
+        resendCooldownSeconds: RESEND_COOLDOWN_SECONDS,
+      });
+
+    const user = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
     });
 
-  } catch (error) {
+    if (!user) {
+      /*
+        Decoy handle. Nothing is stored against it, so a code
+        entered here fails exactly like a wrong code would.
+      */
+      return genericResponse(generateOpaqueToken());
+    }
 
-    console.error(
-      "Resend OTP error:",
-      error
+    await pruneExpired(normalizedEmail);
+
+    /* Honour the cooldown for accounts that just asked for a code. */
+    const existing = await prisma.emailVerification.findFirst({
+      where: { email: normalizedEmail, purpose: PURPOSE.PASSWORD_RESET },
+    });
+
+    if (existing && remainingCooldownSeconds(existing.lastSentAt) > 0) {
+      return genericResponse(existing.token);
+    }
+
+    const { verificationToken, code, record } = await createVerification(
+      normalizedEmail,
+      PURPOSE.PASSWORD_RESET,
+      RESET_OTP_TTL_MINUTES
     );
+
+    try {
+      await sendPasswordResetCodeEmail(
+        normalizedEmail,
+        code,
+        RESET_OTP_TTL_MINUTES
+      );
+    } catch (emailError) {
+      console.error("Reset code email error:", emailError.message);
+
+      await prisma.emailVerification.delete({ where: { id: record.id } });
+
+      return res.status(502).json({
+        success: false,
+        message: "Unable to send the verification code. Please try again.",
+      });
+    }
+
+    return genericResponse(verificationToken);
+  } catch (error) {
+    console.error("Forgot password error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+/* =========================================================
+   RESEND PASSWORD RESET OTP
+========================================================= */
+
+export const resendResetOtp = async (req, res) => {
+  try {
+    const { verificationToken } = req.body;
+
+    const { record, error } = await loadVerification(
+      verificationToken,
+      PURPOSE.PASSWORD_RESET
+    );
+
+    if (error) {
+      return res.status(error.status).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    const cooldown = remainingCooldownSeconds(record.lastSentAt);
+
+    if (cooldown > 0) {
+      return res.status(429).json({
+        success: false,
+        message: `Please wait ${cooldown} seconds before requesting another code.`,
+        retryAfterSeconds: cooldown,
+      });
+    }
+
+    const code = generateOtp();
+    const codeHash = await hashOtp(code);
+
+    const updated = await prisma.emailVerification.update({
+      where: { id: record.id },
+      data: {
+        codeHash,
+        expiresAt: minutesFromNow(RESET_OTP_TTL_MINUTES),
+        attempts: 0,
+        lastSentAt: new Date(),
+
+        /* Any previously verified state is revoked. */
+        verifiedAt: null,
+        resetTokenHash: null,
+        resetTokenExpiresAt: null,
+      },
+    });
+
+    try {
+      await sendPasswordResetCodeEmail(
+        record.email,
+        code,
+        RESET_OTP_TTL_MINUTES
+      );
+    } catch (emailError) {
+      console.error("Resend reset code email error:", emailError.message);
+
+      return res.status(502).json({
+        success: false,
+        message: "Unable to resend the verification code. Please try again.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "A new verification code has been sent",
+      verificationToken: updated.token,
+      expiresInSeconds: secondsUntil(updated.expiresAt),
+      resendCooldownSeconds: RESEND_COOLDOWN_SECONDS,
+    });
+  } catch (error) {
+    console.error("Resend reset OTP error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+/* =========================================================
+   VERIFY PASSWORD RESET OTP  ->  step 2
+
+   On success the code is retired and a short lived reset
+   token is handed out. No JWT and no session is created.
+========================================================= */
+
+export const verifyResetOtp = async (req, res) => {
+  try {
+    const { verificationToken, code } = req.body;
+
+    if (!isValidOtpFormat(code)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter the 6-digit code",
+      });
+    }
+
+    const { record, error } = await loadVerification(
+      verificationToken,
+      PURPOSE.PASSWORD_RESET
+    );
+
+    if (error) {
+      return res.status(error.status).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    /* A code that was already exchanged cannot be replayed. */
+    if (record.verifiedAt) {
+      return res.status(400).json({
+        success: false,
+        message: "This code has already been used. Please request a new one.",
+      });
+    }
+
+    const isValid = await compareOtp(code.trim(), record.codeHash);
+
+    if (!isValid) {
+      const updated = await prisma.emailVerification.update({
+        where: { id: record.id },
+        data: { attempts: { increment: 1 } },
+      });
+
+      const attemptsLeft = Math.max(0, MAX_OTP_ATTEMPTS - updated.attempts);
+
+      return res.status(400).json({
+        success: false,
+        message: wrongCodeMessage(attemptsLeft),
+        attemptsLeft,
+      });
+    }
+
+    const resetToken = generateOpaqueToken();
+
+    await prisma.emailVerification.update({
+      where: { id: record.id },
+      data: {
+        verifiedAt: new Date(),
+        resetTokenHash: hashOpaqueToken(resetToken),
+        resetTokenExpiresAt: minutesFromNow(RESET_TOKEN_TTL_MINUTES),
+
+        /* The OTP itself can no longer match anything. */
+        codeHash: "",
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Code verified. You can now set a new password.",
+      resetToken,
+      expiresInSeconds: RESET_TOKEN_TTL_MINUTES * 60,
+    });
+  } catch (error) {
+    console.error("Verify reset OTP error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};
+
+/* =========================================================
+   RESET PASSWORD  ->  step 3
+========================================================= */
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { resetToken, password, confirmPassword } = req.body;
+
+    if (typeof resetToken !== "string" || !resetToken) {
+      return res.status(400).json({
+        success: false,
+        message: "Reset session is missing. Please start again.",
+      });
+    }
+
+    const passwordError = validatePassword(password);
+
+    if (passwordError) {
+      return res.status(400).json({
+        success: false,
+        message: passwordError,
+      });
+    }
+
+    if (confirmPassword !== undefined && password !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Passwords do not match",
+      });
+    }
+
+    const record = await prisma.emailVerification.findUnique({
+      where: { resetTokenHash: hashOpaqueToken(resetToken) },
+    });
+
+    const isUsable =
+      record &&
+      record.purpose === PURPOSE.PASSWORD_RESET &&
+      record.verifiedAt &&
+      record.resetTokenExpiresAt &&
+      new Date() <= record.resetTokenExpiresAt;
+
+    if (!isUsable) {
+      if (record) {
+        await prisma.emailVerification.delete({ where: { id: record.id } });
+      }
+
+      return res.status(400).json({
+        success: false,
+        message: "This reset session has expired. Please start again.",
+      });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: record.email },
+    });
+
+    if (!user) {
+      await prisma.emailVerification.delete({ where: { id: record.id } });
+
+      return res.status(400).json({
+        success: false,
+        message: "This reset session has expired. Please start again.",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    /* Update the password and burn the reset session together. */
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: user.id },
+        data: { password: hashedPassword },
+      }),
+
+      prisma.emailVerification.deleteMany({
+        where: { email: record.email },
+      }),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "Password reset successfully. You can now log in with your new password.",
+    });
+  } catch (error) {
+    console.error("Reset password error:", error);
 
     return res.status(500).json({
       success: false,

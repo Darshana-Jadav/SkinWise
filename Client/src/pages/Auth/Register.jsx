@@ -79,6 +79,10 @@ function Register() {
             required
           />
 
+          <p className="password-hint">
+            At least 8 characters, including a letter and a number.
+          </p>
+
           {error && <p className="error">{error}</p>}
 
           <button type="submit" disabled={loading}>

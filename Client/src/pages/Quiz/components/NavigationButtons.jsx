@@ -5,13 +5,14 @@ function NavigationButtons({
   isLast,
   onPrevious,
   onNext,
+  loading = false,
 }) {
   return (
     <div className="navigation-buttons">
       <button
         className="nav-btn secondary"
         onClick={onPrevious}
-        disabled={isFirst}
+        disabled={isFirst || loading}
       >
         Previous
       </button>
@@ -19,8 +20,9 @@ function NavigationButtons({
       <button
         className="nav-btn primary"
         onClick={onNext}
+        disabled={loading}
       >
-        {isLast ? "Finish Quiz" : "Next"}
+        {isLast ? (loading ? "Finding products..." : "Finish Quiz") : "Next"}
       </button>
     </div>
   );

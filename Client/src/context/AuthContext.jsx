@@ -24,7 +24,6 @@ export function AuthProvider({ children }) {
       try {
         const data = await getProfile();
         setUser(data.user);
-        console.log("User set:", data.user);
       } catch (err) {
         console.error(err);
         logoutService();
@@ -36,9 +35,21 @@ export function AuthProvider({ children }) {
     loadUser();
   }, []);
 
+  /*
+    Step 1 of login: credentials only.
+    The backend replies with a verification handle, not a JWT,
+    so nothing is persisted here yet.
+  */
   async function login(credentials) {
-    const data = await loginService(credentials);
+    return loginService(credentials);
+  }
 
+  /*
+    Step 2 of login: called with the response of /auth/verify-otp
+    once the emailed code has been accepted. This is the only
+    place in the login flow that creates a session.
+  */
+  function completeLogin(data) {
     localStorage.setItem("token", data.token);
 
     setUser(data.user);
@@ -60,13 +71,14 @@ export function AuthProvider({ children }) {
     logoutService();
     setUser(null);
   }
-  console.log("Current user state:", user);
+
   return (
     <AuthContext.Provider
       value={{
         user,
         loading,
         login,
+        completeLogin,
         register,
         logout,
         isAuthenticated: !!user,

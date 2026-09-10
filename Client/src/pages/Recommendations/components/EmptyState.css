@@ -14,3 +14,18 @@
   color: #666;
   line-height: 1.6;
 }
+.empty-state-btn{
+    margin-top:22px;
+    padding:13px 26px;
+    border:none;
+    border-radius:10px;
+    background:#4F8F82;
+    color:#fff;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.empty-state-btn:hover{
+    background:#3F756B;
+}

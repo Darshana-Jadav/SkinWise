@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import { recommendProducts } from "../../utils/recommendationEngine";
+import { saveQuizResult } from "../../utils/quizStorage";
 
 import questions from "./questions";
 
@@ -17,11 +18,12 @@ function Quiz() {
 
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const [answers, setAnswers] = useState({
     skinType: "",
     concerns: [],
-    sensitiveSkin: false,
+    sensitiveSkin: null,
     ageGroup: "",
     outdoorTime: "",
   });
@@ -33,9 +35,17 @@ function Quiz() {
       ...prev,
       [question.key]: answer,
     }));
+
+    setError("");
   }
 
   async function nextQuestion() {
+    /* Skin type drives the whole match, so it cannot be skipped. */
+    if (question.key === "skinType" && !answers.skinType) {
+      setError("Please select your skin type to continue.");
+      return;
+    }
+
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion((prev) => prev + 1);
       return;
@@ -43,23 +53,27 @@ function Quiz() {
 
     try {
       setLoading(true);
+      setError("");
 
-      const data = await recommendProducts({
-        skinType: answers.skinType,
-        concerns: answers.concerns,
-        sensitiveSkin: answers.sensitiveSkin,
-      });
+      const data = await recommendProducts(answers);
 
-      navigate("/recommendations", {
-        state: {
-          recommendations: data.recommendations,
-          routine: data.routine,
-          answers,
-        },
-      });
+      const result = {
+        recommendations: data.recommendations,
+        routine: data.routine,
+        profile: data.profile,
+        usedFallback: data.usedFallback,
+        answers,
+      };
+
+      /* Kept so a refresh on the results page does not blank it out. */
+      saveQuizResult(result);
+
+      navigate("/recommendations", { state: result });
     } catch (err) {
-      console.error(err);
-      alert("Unable to generate recommendations.");
+      setError(
+        err.response?.data?.message ||
+          "Unable to generate recommendations right now. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -68,6 +82,7 @@ function Quiz() {
   function previousQuestion() {
     if (currentQuestion > 0) {
       setCurrentQuestion((prev) => prev - 1);
+      setError("");
     }
   }
 
@@ -87,14 +102,10 @@ function Quiz() {
           onSelect={handleAnswer}
         />
 
+        {error && <p className="quiz-error">{error}</p>}
+
         {loading && (
-          <p
-            style={{
-              textAlign: "center",
-              marginTop: "15px",
-              fontWeight: "600",
-            }}
-          >
+          <p className="quiz-loading">
             Generating your personalized skincare routine...
           </p>
         )}
@@ -104,6 +115,7 @@ function Quiz() {
           isLast={currentQuestion === questions.length - 1}
           onPrevious={previousQuestion}
           onNext={nextQuestion}
+          loading={loading}
         />
       </div>
     </div>

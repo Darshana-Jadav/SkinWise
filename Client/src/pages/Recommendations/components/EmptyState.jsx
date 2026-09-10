@@ -1,14 +1,24 @@
 import "./EmptyState.css";
 
-function EmptyState() {
+function EmptyState({ onRetake }) {
   return (
     <div className="empty-state">
-      <h2>No recommendations found</h2>
+      <h2>No recommendations yet</h2>
 
       <p>
-        Try changing your skin concerns or skin type
-        and take the quiz again.
+        Take the skin quiz and we'll match products to your
+        skin type and concerns.
       </p>
+
+      {onRetake && (
+        <button
+          type="button"
+          className="empty-state-btn"
+          onClick={onRetake}
+        >
+          Take the Skin Quiz
+        </button>
+      )}
     </div>
   );
 }
